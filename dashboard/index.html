@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>舆情监控中心 · 奥星热浪</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script src="local-data.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="topnav">
+  <div class="nav-logo">舆情监控中心</div>
+  <div class="nav-right"><span id="nav-project">奥星热浪</span> · <span id="nav-updated">最后更新：2026-07-28</span></div>
+</div>
+<div class="main">
+  <nav class="sidebar">
+    <div class="sidebar-section">数据看板</div>
+    <div class="menu-item active" data-page="overview">总览</div>
+    <div class="sidebar-section">平台数据</div>
+    <div class="menu-item" data-page="weibo">微博</div>
+    <div class="menu-item" data-page="douyin">抖音</div>
+    <div class="menu-item" data-page="bilibili">B站</div>
+    <div class="menu-item" data-page="kuaishou">快手</div>
+    <div class="menu-item" data-page="xiaohongshu">小红书</div>
+    <div class="menu-item" data-page="tieba">贴吧</div>
+    <div class="sidebar-section">评论数据</div>
+    <div class="menu-item" data-page="comments">评论分析</div>
+  </nav>
+  <div class="content">
+
+    <!-- ========== 总览 ========== -->
+    <div class="page active" id="page-overview">
+      <div class="filter-bar">
+        <span class="filter-label">时间范围：</span>
+        <input type="date" class="filter-input" id="ov-date-from" onchange="initOverview()">
+        <span class="filter-label" style="margin:0 2px">至</span>
+        <input type="date" class="filter-input" id="ov-date-to" onchange="initOverview()">
+        <button class="reset-btn" onclick="document.getElementById('ov-date-from').value='';document.getElementById('ov-date-to').value='';initOverview()">重置</button>
+        <span class="filter-info" id="ov-filter-info"></span>
+      </div>
+      <div class="grid-5" id="ov-stats"></div>
+      <div class="grid-2">
+        <div class="card"><div class="card-title">情感分布 <span class="click-hint">点击扇区查看详情</span></div><div id="sentChart" style="height:240px"></div></div>
+        <div class="card"><div class="card-title">平台情感对比</div><div id="platformChart" style="height:240px"></div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-title">话题分布 TOP8 <span class="click-hint">点击柱条查看详情</span></div><div id="topicChart" style="height:280px"></div></div>
+        <div class="card"><div class="card-title">风险信号 <span class="click-hint">点击卡片展开</span></div><div id="riskSignals"></div></div>
+      </div>
+      <div class="card"><div class="card-title">发帖时间趋势（按周）</div><div id="trendChart" style="height:220px"></div></div>
+      <!-- 展开列表面板 -->
+      <div class="expand-panel" id="ov-expand" style="display:none">
+        <div class="expand-header">
+          <span class="expand-title" id="ov-expand-title"></span>
+          <button class="reset-btn" onclick="closeExpand()">收起</button>
+        </div>
+        <div class="table-wrap" style="max-height:400px">
+          <table class="data-table">
+            <thead><tr><th>#</th><th>平台</th><th>类型</th><th>情感</th><th>赞</th><th>内容</th><th>原文</th></tr></thead>
+            <tbody id="ov-expand-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 各平台页面（动态生成） ========== -->
+    <div class="page" id="page-weibo"></div>
+    <div class="page" id="page-douyin"></div>
+    <div class="page" id="page-bilibili"></div>
+    <div class="page" id="page-kuaishou"></div>
+    <div class="page" id="page-xiaohongshu"></div>
+    <div class="page" id="page-tieba"></div>
+
+    <!-- ========== 评论分析 ========== -->
+    <div class="page" id="page-comments">
+      <div class="filter-bar">
+        <span class="filter-label">时间：</span>
+        <input type="date" class="filter-input" id="cm-date-from" onchange="renderComments()">
+        <span class="filter-label" style="margin:0 2px">至</span>
+        <input type="date" class="filter-input" id="cm-date-to" onchange="renderComments()">
+        <span class="filter-label" style="margin-left:8px">平台：</span>
+        <select class="filter-select" id="cm-platform" onchange="renderComments()">
+          <option value="">全部</option>
+          <option value="douyin">抖音</option>
+          <option value="bilibili">B站</option>
+          <option value="kuaishou">快手</option>
+          <option value="weibo">微博</option>
+          <option value="xiaohongshu">小红书</option>
+        </select>
+        <span class="filter-label">情感：</span>
+        <select class="filter-select" id="cm-sent" onchange="renderComments()">
+          <option value="">全部</option>
+          <option value="负面">负面</option>
+          <option value="正面">正面</option>
+          <option value="中性">中性</option>
+        </select>
+        <span class="filter-label">关键词：</span>
+        <input class="filter-input" id="cm-kw" placeholder="搜索评论内容/来源帖…" oninput="renderComments()" style="width:160px"/>
+        <button class="reset-btn" onclick="resetCommentFilter()">重置</button>
+      </div>
+      <div class="grid-4" id="cm-stats"></div>
+      <div class="grid-2">
+        <div class="card"><div class="card-title">评论情感分布</div><div id="cmSentChart" style="height:220px"></div></div>
+        <div class="card"><div class="card-title">平台评论量对比</div><div id="cmPlatChart" style="height:220px"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">评论明细 <span class="table-count" id="cm-count"></span></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr>
+              <th style="width:36px">#</th>
+              <th style="width:60px">平台</th>
+              <th style="width:60px">情感</th>
+              <th style="width:50px">赞</th>
+              <th style="min-width:250px">评论内容</th>
+              <th style="min-width:200px">来源帖子</th>
+              <th style="width:60px">原文</th>
+            </tr></thead>
+            <tbody id="cm-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

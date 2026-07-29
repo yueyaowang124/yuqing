@@ -1,0 +1,29 @@
+# ===== 密钥（绝对不能上传）=====
+.redfox_env
+.tikhub_env
+.tikhub_douyin_env
+.tikhub_xhs_env
+.*_env
+*.key
+*.token
+
+# ===== 采集的原始/中间数据 =====
+data/
+
+# ===== Python 缓存与虚拟环境 =====
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# ===== 系统/编辑器 =====
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# ===== 打包产物 =====
+*.tar.gz
+*.zip
+
+# 说明：dashboard/local-data.js 是看板数据层，本仓库保留（含奥星样例数据）
